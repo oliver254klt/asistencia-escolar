@@ -1,4 +1,4 @@
-import { getDb } from "./connection";
+import { getDb, guardarEnStorage } from "./connection";
 
 export interface Estudiante {
   id: number;
@@ -25,14 +25,13 @@ export async function listarEstudiantes(): Promise<Estudiante[]> {
   }));
 }
 
-export async function crearEstudiante(
-  datos: Omit<Estudiante, "id">
-): Promise<void> {
+export async function crearEstudiante(datos: Omit<Estudiante, "id">): Promise<void> {
   const db = await getDb();
   db.run(
     "INSERT INTO estudiantes (matricula, nombre, apellido, curso, seccion) VALUES (?, ?, ?, ?, ?)",
     [datos.matricula, datos.nombre, datos.apellido, datos.curso, datos.seccion]
   );
+  guardarEnStorage();
 }
 
 export async function actualizarEstudiante(
@@ -44,9 +43,11 @@ export async function actualizarEstudiante(
     "UPDATE estudiantes SET matricula = ?, nombre = ?, apellido = ?, curso = ?, seccion = ? WHERE id = ?",
     [datos.matricula, datos.nombre, datos.apellido, datos.curso, datos.seccion, id]
   );
+  guardarEnStorage();
 }
 
 export async function eliminarEstudiante(id: number): Promise<void> {
   const db = await getDb();
   db.run("DELETE FROM estudiantes WHERE id = ?", [id]);
+  guardarEnStorage();
 }

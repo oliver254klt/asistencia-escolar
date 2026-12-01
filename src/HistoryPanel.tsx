@@ -9,7 +9,7 @@ import {
 
 type Estado = "presente" | "ausente";
 
-export default function HistoryPanel() {
+export default function HistoryPanel({ puedeEliminar }: { puedeEliminar: boolean }) {
   const [fecha, setFecha] = useState(new Date().toISOString().slice(0, 10));
   const [estudiantes, setEstudiantes] = useState<Estudiante[]>([]);
   const [asistencias, setAsistencias] = useState<Asistencia[]>([]);
@@ -73,7 +73,9 @@ export default function HistoryPanel() {
                       <button onClick={() => cambiarEstado(est.id, "ausente")}>
                         Marcar ausente
                       </button>{" "}
-                      <button onClick={() => handleEliminar(registro.id)}>Eliminar</button>
+                      {puedeEliminar && (
+                        <button onClick={() => handleEliminar(registro.id)}>Eliminar</button>
+                      )}
                     </>
                   ) : (
                     <button onClick={() => cambiarEstado(est.id, "presente")}>

@@ -28,6 +28,8 @@ function App() {
   const iniciarSesion = useSessionStore((s) => s.iniciarSesion);
   const cerrarSesion = useSessionStore((s) => s.cerrarSesion);
 
+  const esAdmin = rol === "admin";
+
   async function handleLogin(e: FormEvent) {
     e.preventDefault();
     const db = await getDb();
@@ -87,7 +89,7 @@ function App() {
       <h1>Registro de Asistencia Escolar</h1>
       <nav style={{ display: "flex", gap: "12px", marginBottom: "16px" }}>
         <Link to="/">Inicio</Link>
-        <Link to="/estudiantes">Estudiantes</Link>
+        {esAdmin && <Link to="/estudiantes">Estudiantes</Link>}
         <Link to="/asistencia">Asistencia</Link>
         <Link to="/historial">Historial</Link>
         <button onClick={handleLogout}>Cerrar sesión</button>
@@ -95,9 +97,12 @@ function App() {
       <hr />
       <Routes>
         <Route path="/" element={<Inicio usuario={usuario} rol={rol ?? ""} />} />
-        <Route path="/estudiantes" element={<StudentPanel />} />
+        <Route
+          path="/estudiantes"
+          element={esAdmin ? <StudentPanel /> : <p>No tienes permiso para ver esta página.</p>}
+        />
         <Route path="/asistencia" element={<AttendancePanel />} />
-        <Route path="/historial" element={<HistoryPanel />} />
+        <Route path="/historial" element={<HistoryPanel puedeEliminar={esAdmin} />} />
       </Routes>
     </div>
   );

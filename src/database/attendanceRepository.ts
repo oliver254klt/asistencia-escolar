@@ -1,4 +1,4 @@
-import { getDb } from "./connection";
+import { getDb, guardarEnStorage } from "./connection";
 
 export interface Asistencia {
   id: number;
@@ -28,7 +28,6 @@ export async function guardarAsistencia(
   estado: "presente" | "ausente"
 ): Promise<void> {
   const db = await getDb();
-  // Si ya existe un registro de ese estudiante en esa fecha, lo actualiza
   const existe = db.exec(
     "SELECT id FROM asistencias WHERE estudiante_id = ? AND fecha = ?",
     [estudianteId, fecha]
@@ -46,9 +45,11 @@ export async function guardarAsistencia(
       estado,
     ]);
   }
+  guardarEnStorage();
 }
 
 export async function eliminarAsistencia(id: number): Promise<void> {
   const db = await getDb();
   db.run("DELETE FROM asistencias WHERE id = ?", [id]);
+  guardarEnStorage();
 }
